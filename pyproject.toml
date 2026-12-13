@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-cbom-scan"
+version = "0.3.0"
+description = "Zero-dependency Post-Quantum Cryptography inventory (CBOM) and NIST IR 8547-oriented readiness scanner."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Milad Saraf", email = "info@miladsaraf.com"}]
+keywords = ["pqc", "post-quantum", "cbom", "cryptography", "bsi", "nist", "cyclonedx", "security", "datanito"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.urls]
+Homepage = "https://datanito.com"
+Author = "https://miladsaraf.com"
+Repository = "https://github.com/miladsaraf/pqc-cbom-scan"
+
+[project.scripts]
+pqc-cbom-scan = "pqc_cbom_scan.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pqc_cbom_scan = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
