@@ -9,6 +9,8 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
+<p align="center"><b>Deutsch:</b> <a href="docs/de/README.md">Kurzbeschreibung (Deutsch)</a></p>
+
 <p align="center"><b>Find quantum-vulnerable cryptography in your source code, get a 0 to 100 readiness score, and export a CycloneDX 1.6 CBOM.</b></p>
 
 ## Why

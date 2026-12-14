@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: pqc-cbom-scan
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: Saraf
+    given-names: Milad
+    affiliation: Datanito
+abstract: "Zero-dependency post-quantum cryptography inventory scanner that exports a schema-valid CycloneDX 1.6 CBOM with a readiness score."
+version: 0.3.0
+date-released: 2026-12-13
+url: "https://github.com/miladsaraf/pqc-cbom-scan"
+repository-code: "https://github.com/miladsaraf/pqc-cbom-scan"
+license: MIT
+keywords: ["pqc", "post-quantum", "cbom", "cyclonedx", "cryptography", "nist", "bsi"]
