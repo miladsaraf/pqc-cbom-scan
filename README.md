@@ -11,7 +11,7 @@
 
 <p align="center"><b>Deutsch:</b> <a href="docs/de/README.md">Kurzbeschreibung (Deutsch)</a></p>
 
-<p align="center"><b>Find quantum-vulnerable cryptography in your source code, get a 0 to 100 readiness score, and export a CycloneDX 1.6 CBOM.</b></p>
+<p align="center"><b>Find quantum-vulnerable cryptography in your source code, get a 0 to 100 readiness score, and export a CycloneDX 1.6 CBOM. For EU, US, and global enterprise post-quantum migration programmes (NIST/BSI).</b></p>
 
 ## Why
 
