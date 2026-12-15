@@ -1,6 +1,7 @@
 from __future__ import annotations
 import os
 import re
+import stat
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -88,6 +89,13 @@ def scan_path(
             if os.path.normcase(os.path.realpath(fp)) in excluded:
                 continue
             rel = os.path.relpath(fp, root_abs).replace(os.sep, "/")
+            try:
+                mode = os.lstat(fp).st_mode
+            except OSError as exc:
+                errors.append(f"{rel}: {exc.strerror or type(exc).__name__}")
+                continue
+            if not stat.S_ISREG(mode):
+                continue  # FIFOs/devices/sockets would block or mislead the scan
             try:
                 with open(fp, "rb") as f:
                     raw = f.read(max_file_size + 1)

@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -77,3 +78,11 @@ def test_algorithm_labels_do_not_assume_key_size_or_authentication(tmp_path):
     components = build_cyclonedx_cbom(report)["components"]
     chacha = next(c for c in components if c["name"] == "ChaCha20-Poly1305")
     assert chacha["cryptoProperties"]["algorithmProperties"]["primitive"] == "ae"
+def test_scan_skips_fifo_without_hanging(tmp_path):
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("requires POSIX mkfifo")
+    (tmp_path / "app.py").write_text("import hashlib\n", encoding="utf-8")
+    os.mkfifo(tmp_path / "pipe.py")
+    report = scan_path(str(tmp_path))
+    assert report.files_scanned == 1
+    assert report.errors == []
