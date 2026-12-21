@@ -9,7 +9,7 @@ from typing import Dict, List, Sequence, Tuple
 
 _SCAN_EXTS = {
     ".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".java", ".rs", ".rb", ".php",
-    ".c", ".cpp", ".h", ".cs", ".yaml", ".yml", ".json", ".toml", ".tf", ".env",
+    ".c", ".cpp", ".h", ".cs", ".yaml", ".yml", ".json", ".toml", ".tf", ".env", ".pem",
 }
 
 _SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "dist", "build", ".tox", ".mypy_cache"}
@@ -27,7 +27,7 @@ _RULES: List[Tuple[str, str, str, "re.Pattern[str]"]] = [
     ("RC4", "broken", "Replace immediately: RC4 is cryptographically broken (prohibited by RFC 7465).", re.compile(r"\b(?:RC4|ARC4|arcfour)\b", re.I)),
     ("Blowfish", "broken", "Replace with AES-256-GCM or ChaCha20-Poly1305 (64-bit block cipher, Sweet32).", re.compile(r"\bBlowfish\b")),
     ("RSA", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Migrate to ML-KEM/ML-DSA.", re.compile(r"(?:\bRSA\.generate|\brsa\.generate_private_key|\bRSA_PKCS1|\bRSA-(?:OAEP|PSS)|\bRS(?:256|384|512)\b|\bPS(?:256|384|512)\b|ssh-rsa|rsa\.GenerateKey|getInstance\(\s*[\x27\x22]RSA|generateKeyPair(?:Sync)?\(\s*[\x27\x22]rsa|BEGIN RSA PRIVATE KEY)", re.I)),
-    ("ECDSA/ECDH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Plan hybrid ML-KEM/ML-DSA migration.", re.compile(r"\b(?:ECDSA|ECDH|SECP256R1|SECP384R1|SECP256K1|secp256k1|ES256|ES384|Ed25519|Ed448|X25519|X448)\b")),
+    ("ECDSA/ECDH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Plan hybrid ML-KEM/ML-DSA migration.", re.compile(r"(?:-----BEGIN EC PRIVATE KEY-----|\b(?:ECDSA|ECDH|SECP256R1|SECP384R1|SECP256K1|secp256k1|ES256|ES384|Ed25519|Ed448|X25519|X448)\b)")),
     ("DH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; plan a hybrid ML-KEM migration.", re.compile(r"\b(?:DiffieHellman|dh\.generate_parameters|DH_generate|ECDHE|DHE)\b")),
     ("AES-256", "quantum-safe", "AES-256 is the NIST category-5 key-search reference; use an approved AEAD mode correctly.", re.compile(r"\bAES-?256\b", re.I)),
     ("ChaCha20-Poly1305", "quantum-safe", "This AEAD construction is considered quantum-resistant when implemented correctly.", re.compile(r"\bChaCha20[-_]Poly1305\b")),
