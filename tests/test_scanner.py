@@ -92,3 +92,22 @@ def test_cli_version(capsys):
         cli_main(["--version"])
     assert e.value.code == 0
     assert "0.3.0" in capsys.readouterr().out
+
+
+def test_ec_private_key_pem_files_are_detected(tmp_path):
+    (tmp_path / "ec.pem").write_text(
+        "-----BEGIN EC PRIVATE KEY-----\nMHcCAQEE...\n-----END EC PRIVATE KEY-----\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "inline.py").write_text(
+        'PEM = "-----BEGIN EC PRIVATE KEY-----\\n..."\n',
+        encoding="utf-8",
+    )
+    rep = scan_path(str(tmp_path))
+    assert rep.files_scanned == 2
+    assert [(f.file, f.line, f.algorithm, f.status) for f in rep.findings] == [
+        ("ec.pem", 1, "ECDSA/ECDH", "quantum-vulnerable"),
+        ("inline.py", 1, "ECDSA/ECDH", "quantum-vulnerable"),
+    ]
+    cbom = build_cyclonedx_cbom(rep)
+    assert any(c["name"] == "ECDSA/ECDH" for c in cbom["components"])
