@@ -1,4 +1,6 @@
 import json
+import pytest
+
 from pqc_cbom_scan import build_cyclonedx_cbom, scan_path
 from pqc_cbom_scan.cli import main as cli_main
 
@@ -87,7 +89,6 @@ def test_dh_variants_detected(tmp_path):
 
 
 def test_cli_version(capsys):
-    import pytest
     with pytest.raises(SystemExit) as e:
         cli_main(["--version"])
     assert e.value.code == 0
@@ -111,3 +112,52 @@ def test_ec_private_key_pem_files_are_detected(tmp_path):
     ]
     cbom = build_cyclonedx_cbom(rep)
     assert any(c["name"] == "ECDSA/ECDH" for c in cbom["components"])
+
+
+def test_rsa_private_key_pem_files_are_detected(tmp_path):
+    (tmp_path / "rsa.pem").write_text(
+        "-----BEGIN RSA PRIVATE KEY-----\nMIIEow...\n-----END RSA PRIVATE KEY-----\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "inline.py").write_text(
+        'PEM = "-----BEGIN RSA PRIVATE KEY-----\\n..."\n',
+        encoding="utf-8",
+    )
+    rep = scan_path(str(tmp_path))
+    assert rep.files_scanned == 2
+    assert sorted((f.file, f.line, f.algorithm, f.status) for f in rep.findings) == [
+        ("inline.py", 1, "RSA", "quantum-vulnerable"),
+        ("rsa.pem", 1, "RSA", "quantum-vulnerable"),
+    ]
+    cbom = build_cyclonedx_cbom(rep)
+    assert any(c["name"] == "RSA" for c in cbom["components"])
+
+
+def test_cli_rejects_out_of_range_min_score(tmp_path):
+    (tmp_path / "app.py").write_text("import hashlib\nhashlib.sha256(b'x')\n", encoding="utf-8")
+    for score in ("-1", "101"):
+        with pytest.raises(SystemExit) as error:
+            cli_main(["scan", str(tmp_path), "--min-score", score])
+        assert error.value.code == 2
+
+
+def test_cli_fail_on_quantum_vulnerable(tmp_path):
+    vulnerable = tmp_path / "vulnerable"
+    vulnerable.mkdir()
+    (vulnerable / "rsa.pem").write_text(
+        "-----BEGIN RSA PRIVATE KEY-----\nMIIEow...\n-----END RSA PRIVATE KEY-----\n",
+        encoding="utf-8",
+    )
+    assert cli_main(["scan", str(vulnerable), "--fail-on", "quantum-vulnerable"]) == 1
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    (clean / "ok.py").write_text("import hashlib\nhashlib.sha256(b'x')\n", encoding="utf-8")
+    assert cli_main(["scan", str(clean), "--fail-on", "quantum-vulnerable"]) == 0
+
+
+def test_cli_scan_errors_return_two(tmp_path, capsys):
+    (tmp_path / "bad.py").write_bytes(b"hashlib.md5(b'x')\xff")
+    assert cli_main(["scan", str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert "scan error" in err
+    assert "UTF-8" in err
