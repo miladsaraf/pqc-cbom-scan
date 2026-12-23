@@ -36,6 +36,20 @@ def test_cli_outputs_cbom_html_and_fail_gate(tmp_path):
     assert "Post-Quantum Cryptography Readiness" in html_out.read_text(encoding="utf-8")
 
 
+def test_dotenv_files_are_scanned(tmp_path):
+    (tmp_path / ".env").write_text(
+        "LEGACY_HASH=MD5\n"
+        "TOKEN_ALG=sha1\n"
+        "SIGNING_KEY=-----BEGIN RSA PRIVATE KEY-----\n",
+        encoding="utf-8",
+    )
+    report = scan_path(str(tmp_path))
+    assert report.files_scanned == 1
+    assert sorted(f.algorithm for f in report.findings) == ["MD5", "RSA", "SHA-1"]
+    assert report.counts["broken"] == 2
+    assert report.counts["quantum-vulnerable"] == 1
+
+
 def test_lockfiles_ignore_marker_and_ec_not_labelled_rsa(tmp_path):
     (tmp_path / "package-lock.json").write_text('{"integrity": "sha1-abc"}')
     (tmp_path / "a.py").write_text(
