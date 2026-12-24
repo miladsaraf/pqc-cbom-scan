@@ -175,3 +175,25 @@ def test_cli_scan_errors_return_two(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "scan error" in err
     assert "UTF-8" in err
+
+
+def test_quantum_safe_names_accept_case_prefix_and_separator_variants(tmp_path):
+    (tmp_path / "crypto.js").write_text(
+        'import hashlib\n'
+        'h1 = hashlib.new("sha-256")\n'
+        'const h2 = crypto.createHash("sha-512");\n'
+        'const c = crypto.createCipheriv("chacha20-poly1305", key, iv);\n'
+        'const mode = "AES_256_GCM";\n'
+        'const suite = tls.CipherSuite.TLS_CHACHA20_POLY1305_SHA256;\n',
+        encoding="utf-8",
+    )
+    rep = scan_path(str(tmp_path))
+    assert rep.counts["quantum-safe"] == 6
+    assert sorted(f.algorithm for f in rep.findings) == [
+        "AES-256",
+        "ChaCha20-Poly1305",
+        "ChaCha20-Poly1305",
+        "SHA-256/512",
+        "SHA-256/512",
+        "SHA-256/512",
+    ]

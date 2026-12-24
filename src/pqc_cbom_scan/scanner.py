@@ -29,9 +29,9 @@ _RULES: List[Tuple[str, str, str, "re.Pattern[str]"]] = [
     ("RSA", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Migrate to ML-KEM/ML-DSA.", re.compile(r"(?:\bRSA\.generate|\brsa\.generate_private_key|\bRSA_PKCS1|\bRSA-(?:OAEP|PSS)|\bRS(?:256|384|512)\b|\bPS(?:256|384|512)\b|ssh-rsa|rsa\.GenerateKey|getInstance\(\s*[\x27\x22]RSA|generateKeyPair(?:Sync)?\(\s*[\x27\x22]rsa|BEGIN RSA PRIVATE KEY)", re.I)),
     ("ECDSA/ECDH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Plan hybrid ML-KEM/ML-DSA migration.", re.compile(r"(?:-----BEGIN EC PRIVATE KEY-----|\b(?:ECDSA|ECDH|SECP256R1|SECP384R1|SECP256K1|secp256k1|ES256|ES384|Ed25519|Ed448|X25519|X448)\b)")),
     ("DH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; plan a hybrid ML-KEM migration.", re.compile(r"\b(?:DiffieHellman|dh\.generate_parameters|DH_generate|ECDHE|DHE)\b")),
-    ("AES-256", "quantum-safe", "AES-256 is the NIST category-5 key-search reference; use an approved AEAD mode correctly.", re.compile(r"\bAES-?256\b", re.I)),
-    ("ChaCha20-Poly1305", "quantum-safe", "This AEAD construction is considered quantum-resistant when implemented correctly.", re.compile(r"\bChaCha20[-_]Poly1305\b")),
-    ("SHA-256/512", "quantum-safe", "Cryptographic hash remains quantum-resistant.", re.compile(r"\b(?:sha256|sha512|SHA-?256|SHA-?512)\b")),
+    ("AES-256", "quantum-safe", "AES-256 is the NIST category-5 key-search reference; use an approved AEAD mode correctly.", re.compile(r"(?<![A-Za-z0-9])AES[-_]?256(?![A-Za-z0-9])", re.I)),
+    ("ChaCha20-Poly1305", "quantum-safe", "This AEAD construction is considered quantum-resistant when implemented correctly.", re.compile(r"(?<![A-Za-z0-9])ChaCha20[-_]Poly1305(?![A-Za-z0-9])", re.I)),
+    ("SHA-256/512", "quantum-safe", "Cryptographic hash remains quantum-resistant.", re.compile(r"(?<![A-Za-z0-9])SHA[-_]?(?:256|512)(?![A-Za-z0-9])", re.I)),
     ("ML-KEM/ML-DSA", "pqc-ready", "NIST FIPS 203/204/205 post-quantum algorithm detected.", re.compile(r"\b(?:ML-?KEM|ML-?DSA|SLH-?DSA|Kyber|Dilithium|SPHINCS\+)\b", re.I)),
 ]
 
