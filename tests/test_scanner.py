@@ -50,6 +50,15 @@ def test_dotenv_files_are_scanned(tmp_path):
     assert report.counts["quantum-vulnerable"] == 1
 
 
+def test_dotenv_variant_files_are_scanned(tmp_path):
+    for name in (".env.local", ".env.production", ".env.example"):
+        (tmp_path / name).write_text("LEGACY_HASH=md5\n", encoding="utf-8")
+    report = scan_path(str(tmp_path))
+    assert report.files_scanned == 3
+    assert sorted(f.file for f in report.findings) == [".env.example", ".env.local", ".env.production"]
+    assert report.counts["broken"] == 3
+
+
 def test_lockfiles_ignore_marker_and_ec_not_labelled_rsa(tmp_path):
     (tmp_path / "package-lock.json").write_text('{"integrity": "sha1-abc"}')
     (tmp_path / "a.py").write_text(
