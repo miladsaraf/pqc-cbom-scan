@@ -81,7 +81,12 @@ def scan_path(
         dirnames[:] = sorted(d for d in dirnames if d not in skip)
         for fn in sorted(filenames):
             name_lower = fn.lower()
-            ext = name_lower if name_lower in _SCAN_EXTS else os.path.splitext(name_lower)[1]
+            if name_lower.startswith(".env."):
+                ext = ".env"
+            elif name_lower in _SCAN_EXTS:
+                ext = name_lower
+            else:
+                ext = os.path.splitext(name_lower)[1]
             if ext not in _SCAN_EXTS or fn in _SKIP_FILES or fn.endswith((".min.js", ".min.css")):
                 continue
             fp = os.path.join(dirpath, fn)
