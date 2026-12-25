@@ -15,7 +15,7 @@ _SCAN_EXTS = {
 _SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "dist", "build", ".tox", ".mypy_cache"}
 # Lock files and minified bundles list hashes of third-party packages (e.g. "sha1-..." integrity strings);
 # they are not your own cryptographic choices, so they would only create noise.
-_SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Cargo.lock", "go.sum", "composer.lock", "Pipfile.lock"}
+_SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "cargo.lock", "go.sum", "composer.lock", "pipfile.lock"}
 _IGNORE_MARK = re.compile(r"pqc-ignore", re.I)
 _DEFAULT_MAX_FILE_SIZE = 2_000_000
 
@@ -87,7 +87,7 @@ def scan_path(
                 ext = name_lower
             else:
                 ext = os.path.splitext(name_lower)[1]
-            if ext not in _SCAN_EXTS or fn in _SKIP_FILES or fn.endswith((".min.js", ".min.css")):
+            if ext not in _SCAN_EXTS or name_lower in _SKIP_FILES or name_lower.endswith((".min.js", ".min.css")):
                 continue
             fp = os.path.join(dirpath, fn)
             if os.path.islink(fp):

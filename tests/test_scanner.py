@@ -206,3 +206,13 @@ def test_quantum_safe_names_accept_case_prefix_and_separator_variants(tmp_path):
         "SHA-256/512",
         "SHA-256/512",
     ]
+
+
+def test_skip_rules_match_case_variants(tmp_path):
+    for name in ("APP.MIN.JS", "PACKAGE-LOCK.JSON", "PNPM-LOCK.YAML"):
+        (tmp_path / name).write_text("hashlib.md5(b'x')\n", encoding="utf-8")
+    (tmp_path / "real.py").write_text("hashlib.md5(b'x')\n", encoding="utf-8")
+
+    report = scan_path(str(tmp_path))
+    assert report.files_scanned == 1
+    assert [f.file for f in report.findings] == ["real.py"]
