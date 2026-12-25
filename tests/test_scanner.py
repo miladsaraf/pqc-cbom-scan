@@ -208,6 +208,19 @@ def test_quantum_safe_names_accept_case_prefix_and_separator_variants(tmp_path):
     ]
 
 
+def test_chacha20poly1305_without_separator_is_detected(tmp_path):
+    (tmp_path / "c.py").write_text(
+        "from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305\n"
+        "c = ChaCha20Poly1305(key)\n"
+        "lower = 'chacha20poly1305'\n",
+        encoding="utf-8",
+    )
+    report = scan_path(str(tmp_path))
+    assert [f.algorithm for f in report.findings] == ["ChaCha20-Poly1305"] * 3
+    assert all(f.status == "quantum-safe" for f in report.findings)
+    assert report.counts["quantum-safe"] == 3
+
+
 def test_skip_rules_match_case_variants(tmp_path):
     for name in ("APP.MIN.JS", "PACKAGE-LOCK.JSON", "PNPM-LOCK.YAML"):
         (tmp_path / name).write_text("hashlib.md5(b'x')\n", encoding="utf-8")
