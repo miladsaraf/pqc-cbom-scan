@@ -253,3 +253,18 @@ def test_skip_rules_match_case_variants(tmp_path):
     report = scan_path(str(tmp_path))
     assert report.files_scanned == 1
     assert [f.file for f in report.findings] == ["real.py"]
+
+
+def test_skip_directories_are_case_insensitive_and_exclusions_prune_trees(tmp_path):
+    for name in ("NODE_MODULES", ".GIT", "__PYCACHE__", "CustomDir"):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "ignored.py").write_text("hashlib.md5(b'x')\n", encoding="utf-8")
+    generated = tmp_path / "Generated"
+    (generated / "nested").mkdir(parents=True)
+    (generated / "nested" / "code.py").write_text("hashlib.md5(b'x')\n", encoding="utf-8")
+    (tmp_path / "real.py").write_text("hashlib.md5(b'x')\n", encoding="utf-8")
+
+    report = scan_path(str(tmp_path), ignore_dirs=["customdir"], exclude_paths=[str(generated)])
+    assert report.files_scanned == 1
+    assert [f.file for f in report.findings] == ["real.py"]
