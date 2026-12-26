@@ -19,20 +19,26 @@ _SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock"
 _IGNORE_MARK = re.compile(r"pqc-ignore", re.I)
 _DEFAULT_MAX_FILE_SIZE = 2_000_000
 
+# Boundaries only treat ASCII identifier characters as part of a token, so
+# algorithm names next to CJK or other non-ASCII text (e.g. "使用MD5加密")
+# are still detected. Python's \b treats those neighbours as word chars.
+_LEFT = r"(?<![A-Za-z0-9_])"
+_RIGHT = r"(?![A-Za-z0-9_])"
+
 # (algorithm, status, guidance, regex)
 _RULES: List[Tuple[str, str, str, "re.Pattern[str]"]] = [
-    ("MD5", "broken", "Replace immediately with SHA-256 or SHA-3 (BSI TR-02102-1).", re.compile(r"\b(?:hashlib\.md5|createHash\([\x27\x22]md5[\x27\x22]\)|MD5)\b", re.I)),
-    ("SHA-1", "broken", "Replace immediately with SHA-256+ for integrity/signatures.", re.compile(r"\b(?:hashlib\.sha1|createHash\([\x27\x22]sha1[\x27\x22]\)|SHA-?1)\b", re.I)),
-    ("DES/3DES", "broken", "Replace immediately with AES-256-GCM or ChaCha20-Poly1305.", re.compile(r"\b(?:3DES|TripleDES|DESede|DES_EDE)\b")),
-    ("RC4", "broken", "Replace immediately: RC4 is cryptographically broken (prohibited by RFC 7465).", re.compile(r"\b(?:RC4|ARC4|arcfour)\b", re.I)),
-    ("Blowfish", "broken", "Replace with AES-256-GCM or ChaCha20-Poly1305 (64-bit block cipher, Sweet32).", re.compile(r"\bBlowfish\b")),
-    ("RSA", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Migrate to ML-KEM/ML-DSA.", re.compile(r"(?:\bRSA\.generate|\brsa\.generate_private_key|\bRSA_PKCS1|\bRSA-(?:OAEP|PSS)|\bRS(?:256|384|512)\b|\bPS(?:256|384|512)\b|ssh-rsa|rsa\.GenerateKey|getInstance\(\s*[\x27\x22]RSA|generateKeyPair(?:Sync)?\(\s*[\x27\x22]rsa|BEGIN RSA PRIVATE KEY)", re.I)),
-    ("ECDSA/ECDH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Plan hybrid ML-KEM/ML-DSA migration.", re.compile(r"(?:-----BEGIN EC PRIVATE KEY-----|\b(?:ECDSA|ECDH|SECP256R1|SECP384R1|SECP256K1|secp256k1|ES256|ES384|Ed25519|Ed448|X25519|X448)\b)")),
-    ("DH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; plan a hybrid ML-KEM migration.", re.compile(r"\b(?:DiffieHellman|dh\.generate_parameters|DH_generate|ECDHE|DHE)\b")),
+    ("MD5", "broken", "Replace immediately with SHA-256 or SHA-3 (BSI TR-02102-1).", re.compile(_LEFT + r"(?:hashlib\.md5|createHash\([\x27\x22]md5[\x27\x22]\)|MD5)" + _RIGHT, re.I)),
+    ("SHA-1", "broken", "Replace immediately with SHA-256+ for integrity/signatures.", re.compile(_LEFT + r"(?:hashlib\.sha1|createHash\([\x27\x22]sha1[\x27\x22]\)|SHA-?1)" + _RIGHT, re.I)),
+    ("DES/3DES", "broken", "Replace immediately with AES-256-GCM or ChaCha20-Poly1305.", re.compile(_LEFT + r"(?:3DES|TripleDES|DESede|DES_EDE)" + _RIGHT)),
+    ("RC4", "broken", "Replace immediately: RC4 is cryptographically broken (prohibited by RFC 7465).", re.compile(_LEFT + r"(?:RC4|ARC4|arcfour)" + _RIGHT, re.I)),
+    ("Blowfish", "broken", "Replace with AES-256-GCM or ChaCha20-Poly1305 (64-bit block cipher, Sweet32).", re.compile(_LEFT + r"Blowfish" + _RIGHT)),
+    ("RSA", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Migrate to ML-KEM/ML-DSA.", re.compile(_LEFT + r"(?:RSA\.generate|rsa\.generate_private_key|RSA_PKCS1|RSA-(?:OAEP|PSS)|RS(?:256|384|512)" + _RIGHT + r"|PS(?:256|384|512)" + _RIGHT + r"|ssh-rsa|rsa\.GenerateKey|getInstance\(\s*[\x27\x22]RSA|generateKeyPair(?:Sync)?\(\s*[\x27\x22]rsa|BEGIN RSA PRIVATE KEY)", re.I)),
+    ("ECDSA/ECDH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; earlier deadlines can apply. Plan hybrid ML-KEM/ML-DSA migration.", re.compile(r"(?:-----BEGIN EC PRIVATE KEY-----|" + _LEFT + r"(?:ECDSA|ECDH|SECP256R1|SECP384R1|SECP256K1|secp256k1|ES256|ES384|Ed25519|Ed448|X25519|X448)" + _RIGHT + r")")),
+    ("DH", "quantum-vulnerable", "NIST IR 8547: deprecated after 2030 and disallowed after 2035; plan a hybrid ML-KEM migration.", re.compile(_LEFT + r"(?:DiffieHellman|dh\.generate_parameters|DH_generate|ECDHE|DHE)" + _RIGHT)),
     ("AES-256", "quantum-safe", "AES-256 is the NIST category-5 key-search reference; use an approved AEAD mode correctly.", re.compile(r"(?<![A-Za-z0-9])AES[-_]?256(?![A-Za-z0-9])", re.I)),
     ("ChaCha20-Poly1305", "quantum-safe", "This AEAD construction is considered quantum-resistant when implemented correctly.", re.compile(r"(?<![A-Za-z0-9])ChaCha20[-_]?Poly1305(?![A-Za-z0-9])", re.I)),
     ("SHA-256/512", "quantum-safe", "Cryptographic hash remains quantum-resistant.", re.compile(r"(?<![A-Za-z0-9])SHA[-_]?(?:256|512)(?![A-Za-z0-9])", re.I)),
-    ("ML-KEM/ML-DSA", "pqc-ready", "NIST FIPS 203/204/205 post-quantum algorithm detected.", re.compile(r"\b(?:ML-?KEM|ML-?DSA|SLH-?DSA|Kyber|Dilithium|SPHINCS\+)\b", re.I)),
+    ("ML-KEM/ML-DSA", "pqc-ready", "NIST FIPS 203/204/205 post-quantum algorithm detected.", re.compile(_LEFT + r"(?:ML-?KEM|ML-?DSA|SLH-?DSA|Kyber|Dilithium|SPHINCS\+)" + _RIGHT, re.I)),
 ]
 
 
