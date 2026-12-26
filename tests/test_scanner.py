@@ -59,6 +59,30 @@ def test_dotenv_variant_files_are_scanned(tmp_path):
     assert report.counts["broken"] == 3
 
 
+def test_algorithms_adjacent_to_non_ascii_text_are_detected(tmp_path):
+    (tmp_path / "legacy.py").write_text(
+        "# 使用MD5和SHA-1以及RC4进行旧版加密\n"
+        "h = hashlib.md5(b'x')  # 使用hashlib.md5计算\n"
+        "k = '使用RSA.generate生成密钥'\n"
+        "sig = '使用RS256签名'\n"
+        "ec = '使用ECDSA验签'\n"
+        "kem = '使用ML-KEM交换密钥'\n"
+        "ok = 'AES-256-GCM 和 SHA-256'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "identifiers.py").write_text(
+        "names = ['MD5Sum', 'XMD5', 'SHA-10', 'XRC4']\n", encoding="utf-8"
+    )
+    rep = scan_path(str(tmp_path))
+    assert rep.counts["broken"] == 4
+    assert rep.counts["quantum-vulnerable"] == 3
+    assert rep.counts["pqc-ready"] == 1
+    assert {f.algorithm for f in rep.findings} == {
+        "MD5", "SHA-1", "RC4", "RSA", "ECDSA/ECDH", "ML-KEM/ML-DSA", "AES-256", "SHA-256/512",
+    }
+    assert all(f.file == "legacy.py" for f in rep.findings)
+
+
 def test_lockfiles_ignore_marker_and_ec_not_labelled_rsa(tmp_path):
     (tmp_path / "package-lock.json").write_text('{"integrity": "sha1-abc"}')
     (tmp_path / "a.py").write_text(
