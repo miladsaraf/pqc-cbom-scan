@@ -74,7 +74,7 @@ def scan_path(
     if isinstance(max_file_size, bool) or not isinstance(max_file_size, int) or max_file_size <= 0:
         raise ValueError("max_file_size must be a positive integer")
     root_abs = os.path.abspath(root)
-    skip = set(_SKIP_DIRS) | set(ignore_dirs)
+    skip = {d.lower() for d in _SKIP_DIRS} | {d.lower() for d in ignore_dirs}
     excluded = {os.path.normcase(os.path.realpath(os.path.abspath(path))) for path in exclude_paths}
     findings: List[Finding] = []
     errors: List[str] = []
@@ -84,7 +84,11 @@ def scan_path(
         errors.append(f"{exc.filename}: {exc.strerror or type(exc).__name__}")
 
     for dirpath, dirnames, filenames in os.walk(root_abs, onerror=walk_error):
-        dirnames[:] = sorted(d for d in dirnames if d not in skip)
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d.lower() not in skip
+            and os.path.normcase(os.path.realpath(os.path.join(dirpath, d))) not in excluded
+        )
         for fn in sorted(filenames):
             name_lower = fn.lower()
             if name_lower.startswith(".env."):
