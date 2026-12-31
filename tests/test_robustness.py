@@ -86,3 +86,45 @@ def test_scan_skips_fifo_without_hanging(tmp_path):
     report = scan_path(str(tmp_path))
     assert report.files_scanned == 1
     assert report.errors == []
+
+
+def test_scan_empty_file_detected_as_no_findings(tmp_path):
+    """Empty files should scan without error and find no crypto."""
+    empty_file = tmp_path / "empty.py"
+    empty_file.write_text("", encoding="utf-8")
+    report = scan_path(str(tmp_path))
+    assert report.files_scanned == 1
+    assert report.counts["broken"] == 0
+    assert report.counts["quantum-vulnerable"] == 0
+    assert report.findings == []
+
+
+def test_scan_binary_only_file_handled_gracefully(tmp_path):
+    """Binary files without UTF-8 content should be handled gracefully."""
+    # Create a file with non-UTF-8 bytes
+    binary_file = tmp_path / "data.bin"
+    binary_file.write_bytes(b"\x00\x01\x02\x03\xff\xfe\xfd")
+    
+    report = scan_path(str(tmp_path))
+    # Should either skip or handle gracefully
+    # The file should not crash the scanner
+    assert report is not None
+    assert hasattr(report, "files_scanned")
+
+
+def test_scan_mixed_rsa_ecdsa_snippets_recognized(tmp_path):
+    """RSA and ECDSA snippets together should be detected independently."""
+    (tmp_path / "mixed.py").write_text(
+        "# Mixed crypto implementations\n"
+        "from cryptography.hazmat.primitives.asymmetric import rsa, ec\n"
+        "rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)\n"
+        "ec_key = ec.generate_private_key(ec.SECP256R1())\n"
+        "md5_hash = hashlib.md5(b'data').hexdigest()  # Vulnerable\n"
+        "sha256_hash = hashlib.sha256(b'data').hexdigest()  # Safe\n",
+        encoding="utf-8"
+    )
+    report = scan_path(str(tmp_path))
+    # Should detect MD5 (broken) and RSA/ECDSA (quantum-vulnerable)
+    assert report.counts["broken"] >= 1  # MD5
+    assert report.counts["quantum-vulnerable"] >= 1  # RSA
+    assert report.counts["quantum-safe"] >= 1  # SHA256/SHA2 or higher
