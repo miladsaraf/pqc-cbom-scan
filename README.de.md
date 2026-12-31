@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
+  <a href="https://huggingface.co/spaces/datanito/pqc-cbom-scan-playground"><img src="https://img.shields.io/badge/playground-live-ff9d00?style=flat-square" alt="Playground"></a>
   <img src="https://img.shields.io/badge/version-0.3.0-2563eb?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
