@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.jpg" alt="pqc-cbom-scan von Datanito — Inventarisierung von Post-Quanten-Kryptografie &amp; CBOM" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/assets/banner.jpg" alt="pqc-cbom-scan von Datanito — Inventarisierung von Post-Quanten-Kryptografie &amp; CBOM" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/miladsaraf/pqc-cbom-scan/blob/main/README.md">English</a> | <a href="https://github.com/miladsaraf/pqc-cbom-scan/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center"><b>Finden Sie quantenanfällige Kryptografie in Ihrem Quellcode, erhalten Sie einen Bereitschaftsscore von 0 bis 100 und exportieren Sie eine CycloneDX-1.6-CBOM. Für EU-, US- und globale Enterprise-Migrationsprogramme zur Post-Quanten-Kryptografie (NIST/BSI).</b></p>
 
@@ -32,7 +32,7 @@ Der Einstieg in die Migration zur Post-Quanten-Kryptografie beginnt mit dem Wiss
 ## Installation
 
 ```bash
-pip install git+https://github.com/miladsaraf/pqc-cbom-scan.git
+pip install pqc-cbom-scan
 ```
 
 ## Verwendung
@@ -71,7 +71,7 @@ cbom = build_cyclonedx_cbom(report)
 
 ## Teil von Datanito
 
-<p align="center"><img src="assets/family.png" alt="Datanito AI Guardrails" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/assets/family.png" alt="Datanito AI Guardrails" width="100%"></p>
 
 | Schicht | Repository | Was es tut |
 | :-- | :-- | :-- |
@@ -84,5 +84,5 @@ cbom = build_cyclonedx_cbom(report)
 
 ## Lizenz
 
-MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). Siehe [LICENSE](LICENSE).
-Fragen und Sicherheitsmeldungen: info@miladsaraf.com (siehe [SECURITY.md](SECURITY.md)).
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). Siehe [LICENSE](https://github.com/miladsaraf/pqc-cbom-scan/blob/main/LICENSE).
+Fragen und Sicherheitsmeldungen: info@miladsaraf.com (siehe [SECURITY.md](https://github.com/miladsaraf/pqc-cbom-scan/blob/main/SECURITY.md)).

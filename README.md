@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.jpg" alt="pqc-cbom-scan by Datanito — post-quantum crypto inventory &amp; CBOM" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/assets/banner.jpg" alt="pqc-cbom-scan by Datanito — post-quantum crypto inventory &amp; CBOM" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/stack-Datanito%20AI%20Guardrails-111827?style=flat-square" alt="Datanito AI Guardrails">
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.de.md">Deutsch</a></p>
+<p align="center"><a href="https://github.com/miladsaraf/pqc-cbom-scan/blob/main/README.md">English</a> | <a href="https://github.com/miladsaraf/pqc-cbom-scan/blob/main/README.de.md">Deutsch</a></p>
 
 <p align="center"><b>Find quantum-vulnerable cryptography in your source code, get a 0 to 100 readiness score, and export a CycloneDX 1.6 CBOM. For EU, US, and global enterprise post-quantum migration programmes (NIST/BSI).</b></p>
 
@@ -18,7 +18,7 @@
 
 Migrating to post-quantum cryptography starts with knowing where RSA, elliptic curves and Diffie-Hellman are used. Germany's national PQC guideline (BMI, BMDS and BSI, October 2026) recommends migration for high-risk use cases by the end of 2030 and medium-risk use cases by the end of 2035, with low-risk migration completed where practicable, in line with the EU roadmap. An inventory of cryptographic assets is the usual first step toward that. `pqc-cbom-scan` gives you a first-pass inventory from source code with no dependencies.
 
-<p align="center"><img src="docs/pqc-cbom-scan.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/docs/pqc-cbom-scan.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
 
 ## What it does
 
@@ -32,7 +32,7 @@ Migrating to post-quantum cryptography starts with knowing where RSA, elliptic c
 ## Install
 
 ```bash
-pip install git+https://github.com/miladsaraf/pqc-cbom-scan.git
+pip install pqc-cbom-scan
 ```
 
 ## Usage
@@ -71,7 +71,7 @@ cbom = build_cyclonedx_cbom(report)
 
 ## Part of Datanito
 
-<p align="center"><img src="assets/family.png" alt="Datanito AI Guardrails" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/assets/family.png" alt="Datanito AI Guardrails" width="100%"></p>
 
 | Layer | Repository | What it does |
 | :-- | :-- | :-- |
@@ -84,5 +84,5 @@ cbom = build_cyclonedx_cbom(report)
 
 ## License
 
-MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](LICENSE).
-Questions and security reports: info@miladsaraf.com (see [SECURITY.md](SECURITY.md)).
+MIT. Copyright (c) 2026 [Milad Saraf](https://miladsaraf.com), [Datanito](https://datanito.com). See [LICENSE](https://github.com/miladsaraf/pqc-cbom-scan/blob/main/LICENSE).
+Questions and security reports: info@miladsaraf.com (see [SECURITY.md](https://github.com/miladsaraf/pqc-cbom-scan/blob/main/SECURITY.md)).
