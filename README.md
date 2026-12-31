@@ -18,7 +18,7 @@
 
 Migrating to post-quantum cryptography starts with knowing where RSA, elliptic curves and Diffie-Hellman are used. Germany's national PQC guideline (BMI, BMDS and BSI, October 2026) recommends migration for high-risk use cases by the end of 2030 and medium-risk use cases by the end of 2035, with low-risk migration completed where practicable, in line with the EU roadmap. An inventory of cryptographic assets is the usual first step toward that. `pqc-cbom-scan` gives you a first-pass inventory from source code with no dependencies.
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal demo with real output" width="760"></p>
+<p align="center"><img src="docs/pqc-cbom-scan.gif" alt="Terminal demo with real output — dark themed, monospace font, results shown in terminal style" width="760"></p>
 
 ## What it does
 
