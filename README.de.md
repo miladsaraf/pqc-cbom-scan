@@ -18,7 +18,7 @@
 
 Der Einstieg in die Migration zur Post-Quanten-Kryptografie beginnt mit dem Wissen, wo RSA, elliptische Kurven und Diffie-Hellman eingesetzt werden. Die deutsche nationale PQC-Leitlinie (BMI, BMDS und BSI, Oktober 2026) empfiehlt für Hochrisiko-Anwendungsfälle eine Migration bis Ende 2030 und für Mittelrisiko-Anwendungsfälle bis Ende 2035, wobei Niedrigrisiko-Migrationen, wo praktikabel, im Einklang mit der EU-Roadmap abzuschließen sind. Eine Inventarisierung kryptografischer Assets ist der übliche erste Schritt dorthin. `pqc-cbom-scan` liefert Ihnen eine Erstinventarisierung aus dem Quellcode — ganz ohne Abhängigkeiten.
 
-<p align="center"><img src="assets/demo.svg" alt="Terminal-Demo mit echter Ausgabe" width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/assets/demo.svg" alt="Terminal-Demo mit echter Ausgabe" width="760"></p>
 
 ## Was es tut
 
