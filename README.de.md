@@ -1,6 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/miladsaraf/pqc-cbom-scan/main/assets/banner.jpg" alt="pqc-cbom-scan von Datanito — Inventarisierung von Post-Quanten-Kryptografie &amp; CBOM" width="100%"></p>
 
 <p align="center">
+  <a href="https://pypi.org/project/pqc-cbom-scan/"><img src="https://img.shields.io/pypi/v/pqc-cbom-scan?color=3776ab&label=pypi" alt="pypi"></a>
   <a href="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml"><img src="https://github.com/miladsaraf/pqc-cbom-scan/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
   <a href="https://huggingface.co/spaces/datanito/pqc-cbom-scan-playground"><img src="https://img.shields.io/badge/playground-live-ff9d00?style=flat-square" alt="Playground"></a>
   <img src="https://img.shields.io/badge/version-0.3.0-2563eb?style=flat-square" alt="version">
